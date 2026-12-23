@@ -1,10 +1,12 @@
 <!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>うさレジ ｜ イベントのお会計</title>
+<link rel="manifest" href="./app.webmanifest"><link rel="apple-touch-icon" href="./usareji.png"><meta name="theme-color" content="#ffffff"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>
+#offlineState{display:block;margin:6px auto -4px;font-size:12px;padding:4px 12px;border:0;background:#fff0d9;color:#82532b}#offlineState.ready{background:#e5f5ed;color:#226249}
 *{box-sizing:border-box}body{margin:0;color:#393746;background:#f8f7f9;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN",sans-serif;--pink:#c54470;--line:#ebe7ed}button,input{font:inherit;color:inherit;border:1px solid var(--line);border-radius:12px;background:white;padding:10px;min-width:0}button{font-weight:650;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:default}svg{vertical-align:middle}header{background:white;border-bottom:1px solid var(--line)}.row,nav,.flex{display:flex;align-items:center;gap:9px}.row,nav{justify-content:space-between}nav,main{max-width:1200px;margin:auto;padding:14px 24px}nav strong{font-size:21px;letter-spacing:1px;white-space:nowrap}nav button,.link{background:none;border:none;color:#787483}nav button{padding:10px 18px}nav button.on,.soft{color:var(--pink);background:#ffedf3;border-color:transparent}.primary{background:#cd4d78;color:white;border:none;min-height:50px;font-size:17px}.wide,input{width:100%}main{padding-top:26px}h2,h3,p{margin:0}h2{font-size:20px}h3{font-size:16px}small,.hint{color:#777381;font-size:13px}.shop{display:grid;grid-template-columns:minmax(0,1fr) 355px;gap:26px}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(166px,1fr));gap:14px;margin-top:18px}.panel,.card,aside{background:white;border:1px solid var(--line);border-radius:19px;box-shadow:0 3px 9px #40334505}.card{position:relative;text-align:left;overflow:hidden;padding:0;display:flex;flex-direction:column}.art{width:100%;height:100%;object-fit:contain;display:block}.picture{display:block;width:100%;aspect-ratio:1.44;overflow:hidden;background:#f4f1f4}.info{display:grid;gap:5px;width:100%;padding:12px;overflow-wrap:anywhere}.price{font-size:18px;font-weight:750}.card small{font-weight:500;font-size:12px}.picked{outline:2px solid #dc618a}.badge,.tag{position:absolute;top:8px;background:#cd4d78;color:white;border-radius:20px;padding:4px 10px;right:8px;font-size:13px}.tag{left:8px;right:auto;background:white;color:#965479;font-size:11px}.card:disabled{opacity:.6}.low,.link,.accent{color:var(--pink)}aside{position:sticky;top:14px;align-self:start;padding:20px;max-height:calc(100dvh - 28px);overflow:auto}.empty{text-align:center;color:#898391;padding:36px 0;font-size:14px}.empty svg{display:block;margin:0 auto 12px;color:#cebac5}.line{padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.grow{flex:1;min-width:0;overflow-wrap:anywhere}.qty button{width:37px;padding:5px;font-size:18px}.qty b{text-align:center;min-width:20px}.total{border-top:1px dashed #dcd6dd;margin:14px 0;padding-top:12px;font-weight:bold}.big{font-size:29px;letter-spacing:.3px}.mobile,[hidden]{display:none!important}.panel{padding:18px;margin:14px 0}.thumb{width:64px;height:60px;border-radius:10px;background:#f6f3f6;overflow:hidden}.wrap{flex-wrap:wrap}.manage{max-width:760px;margin:auto}dialog{border:none;padding:21px;border-radius:22px;width:min(440px,94vw);max-height:92dvh;color:inherit;overscroll-behavior:contain}dialog::backdrop{background:#2b253866}label{display:block;margin:15px 0 6px;font-weight:600;font-size:14px}input{font-size:16px;margin-top:5px}input:focus{outline:2px solid #ed91b1}.cash{font-size:26px;text-align:right;font-weight:bold}.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0}.quick button{padding:10px 0;font-size:14px}.change{background:#eaf7f2;color:#246955;padding:13px;border-radius:14px;margin:16px 0;font-weight:bold}.short{background:#fff0ed;color:#b24339}.notice{background:#fff0d9;padding:8px;text-align:center;font-size:13px}details{margin-top:16px}summary{cursor:pointer}#error{color:#aa2d46;font-size:14px}.parts input{width:74px}.parts{font-size:14px}.icon{display:inline-flex;align-items:center;gap:6px;justify-content:center}.bill{max-height:34dvh;overflow:auto}.spaced{margin-top:16px}
 @media(max-width:800px){nav,main{padding:12px 14px}nav button{font-size:13px;padding:9px 10px}nav .flex{gap:1px}nav strong{font-size:17px}.shop{display:block}.grid{grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:10px;margin-top:12px}.shop{padding-bottom:110px}aside{display:none}.mobile{display:flex!important}.dock{position:fixed;bottom:0;left:0;right:0;background:white;padding:12px 16px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -3px 18px #44304010;align-items:center;justify-content:space-between;gap:8px}.dock button{flex:1}.info{padding:9px;font-size:14px}.panel{padding:12px}.big{font-size:25px}.thumb{width:46px;height:48px}.price{font-size:16px}h2{font-size:18px}nav button svg{display:none}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(min-width:510px) and (max-width:800px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:360px){nav button{padding:8px 6px}.grid{gap:7px}.info .row{gap:2px}.info small{font-size:11px}}
 .tile{position:relative;min-width:0}.tile .card{height:100%;width:100%}.minus{position:absolute;top:5px;right:5px;width:43px;height:43px;padding:0;border-radius:50%;color:#b62d5c;background:white;border:1px solid #f2c5d4;font-size:24px;box-shadow:0 2px 6px #62314820}.badge{right:50px;top:12px;padding:3px 7px}.picked:disabled{opacity:1}.picture{position:relative}.picked .tag{top:auto;bottom:6px;left:6px}.bill .thumb{flex:none;width:45px;height:45px}.bill .row{gap:6px}.presets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}.presets button{padding:0;overflow:hidden;font-size:12px}.presets svg{height:55px}.presets [aria-pressed=true]{outline:2px solid var(--pink);color:var(--pink)}.sort button{width:42px;height:43px;padding:0;font-size:20px}.sort .thumb{width:42px;height:42px}.quick button{font-size:13px}.sort .line{padding:7px 0}.bill .grow{font-size:14px}
 </style>
-<header><nav><strong><svg width="38" height="40" viewBox="0 0 40 42"><path fill="#ef89ab" d="M8 18C-2 -5 16 -5 18 15H22C25 -6 41 -3 32 18C46 44 -6 46 8 18"/><g fill="#493948"><circle cx="14" cy="25" r="1.7"/><circle cx="26" cy="25" r="1.7"/></g><path stroke="white" fill="none" stroke-width="1.6" d="M17 28q1 3 3 0q2 3 3 0"/></svg>うさレジ</strong><div class="flex" id="tabs"></div></nav></header><div class="notice" id="warning" hidden></div><main id="view"></main><dialog id="modal"></dialog>
+<header><nav><strong><svg width="38" height="40" viewBox="0 0 40 42"><path fill="#ef89ab" d="M8 18C-2 -5 16 -5 18 15H22C25 -6 41 -3 32 18C46 44 -6 46 8 18"/><g fill="#493948"><circle cx="14" cy="25" r="1.7"/><circle cx="26" cy="25" r="1.7"/></g><path stroke="white" fill="none" stroke-width="1.6" d="M17 28q1 3 3 0q2 3 3 0"/></svg>うさレジ</strong><div class="flex" id="tabs"></div></nav></header><button id="offlineState" aria-live="polite" onclick="offlineHelp()">オフライン利用の準備中…</button><div class="notice" id="warning" hidden></div><main id="view"></main><dialog id="modal"></dialog>
 <script>
 'use strict';
 const $=id=>document.getElementById(id),yen=n=>'¥'+n.toLocaleString('ja-JP'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),key='usa-pos-jp-v1',modal=$('modal');
@@ -89,4 +91,37 @@ for(let p of d.items)if(p.parts)check(entries(p.parts).length&&entries(p.parts).
 for(let s of d.sales)check(ok(s.time)&&ok(s.amount)&&ok(s.cash)&&s.cash>=s.amount&&Array.isArray(s.rows)&&s.rows.every(r=>Array.isArray(r)&&typeof r[0]==='string'&&ok(r[1])&&ok(r[2]))&&entries(s.u).every(([id,n])=>/^\d+$/.test(id)&&ok(n)));
 if(confirm('現在の商品・在庫・売上をファイルの内容で上書きしますか？'))commit(d)}catch{alert('バックアップを読み込めませんでした。')}a.value=''}
 render();
+
+const badge=$('offlineState');
+let checkId=0;
+async function prepare(){
+ const id=++checkId;
+ if(location.protocol==='file:'){badge.hidden=true;return}
+ if(!navigator.serviceWorker){badge.textContent='オフライン起動に非対応';return}
+ const fail=()=>{if(id===checkId){badge.className='';badge.textContent='オフライン準備未完了 ・ 再確認'}};
+ const timer=setTimeout(fail,16000);
+ try{
+  const sw=navigator.serviceWorker;
+  const base=new URL('./',location.href).href;
+  let reg=await sw.getRegistration(base);
+  if(!reg?.active||reg.scope!==base)await sw.register('./sw.js',{scope:'./',updateViaCache:'none'});
+  const r=await sw.ready;
+  if(r.scope!==base)throw Error();
+  const channel=new MessageChannel();
+  channel.port1.onmessage=e=>{
+   clearTimeout(timer);channel.port1.close();
+   if(id!==checkId)return;
+   if(!e.data||temporary)return fail();
+   badge.className='ready';
+   badge.textContent=navigator.onLine?'✓ オフライン利用準備完了':'✓ オフラインで利用中';
+  };
+  r.active.postMessage('check',[channel.port2]);
+ }catch{clearTimeout(timer);fail()}
+}
+function offlineHelp(){
+ show('オフライン利用','<p class="spaced">'+(badge.className==='ready'?'この画面から使うためのデータを端末に保存しました。機内モードで一度閉じて開き直し、商品も確認しておくと安心です。':'通信できる場所で再確認してください。Safariの通常タブで開き、空き容量もご確認ください。')+'</p><p class="spaced">ホーム画面に追加したら、そのアイコンからもオンラインで一度開き、準備完了を確認してください。</p><p class="spaced hint">Safariとホーム画面では保存先が分かれることがあります。「商品・在庫」の「バックアップ・復元」で移行できます。サイトデータを消すと在庫や売上も消えます。</p><button class="wide primary spaced" onclick="modal.close();prepare()">再確認する</button>')
+}
+prepare();
+addEventListener('online',prepare);addEventListener('offline',prepare);
+addEventListener('pageshow',e=>{if(e.persisted)prepare()});
 </script></html>
