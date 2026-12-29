@@ -76,26 +76,77 @@ $('preview').innerHTML=art({art:i});$('error').textContent='';markPreset()
 function markPreset(){modal.querySelectorAll('.presets button').forEach((b,i)=>b.setAttribute('aria-pressed',String(!photo&&preset===i)))}
 function edit(id,set){let p=item(id)||{},singles=db.items.filter(x=>!x.parts);if(id)set=!!p.parts;if(set&&!singles.length)return alert('先に単品を登録してください。');photo=p.img||'';preset=p.art??(set?2:0);busy=false;
 show((set?'セット':'単品')+(id?'を編集':'を追加'),'<form id="editor"><label>商品名<input required maxlength="45" id="name" value="'+esc(p.name||'')+'"></label><div class="flex"><label class="grow">販売価格（円）<input id="price" required inputmode="numeric" value="'+(p.price??'')+'"></label>'+(set?'':'<label class="grow">現在の在庫数<input required inputmode="numeric" id="stock" value="'+(p.stock??'')+'"></label>')+'</div>'+(set?'<h3 class="spaced">1セットに入れる数</h3><small>含めない商品は 0 のままにしてください。</small>'+singles.map(x=>'<label class="parts row"><span class="grow">'+esc(x.name)+'（在庫 '+x.stock+'）</span><input inputmode="numeric" data-id="'+x.id+'" value="'+(p.parts?.[x.id]||0)+'"></label>').join(''):'')+'<label>商品画像（任意）<input type="file" accept="image/*" onchange="upload(this)"></label><div class="flex"><div id="preview" class="thumb">'+art({...p,parts:set})+'</div><small>下の仮画像を選ぶと、画像を差し替えられます。</small></div><div class="presets">'+['本','アクキー','セット','ポストカード','缶バッジ','バッグ'].map((label,i)=>'<button type="button" aria-pressed="'+(!photo&&preset===i)+'" onclick="chooseArt('+i+')">'+art({art:i})+label+'</button>').join('')+'</div><p id="error"></p><button id="submit" class="primary wide spaced">保存する</button></form>'+(id?'<button class="wide link" onclick="removeItem('+id+')">この商品を削除</button>':''));
-$('editor').onsubmit=e=>{e.preventDefault();if(busy)return;let d=structuredCopy(db),q=d.items.find(x=>x.id===id)||{id:d.next++,art:set?2:0};try{q.name=$('name').value.trim();if(!q.name)throw Error('商品名を入力してください。');q.price=num($('price'));q.img=photo;q.art=preset;q.stock=set?0:num($('stock'));q.parts=null;if(set){q.parts={};for(let a of modal.querySelectorAll('[data-id]')){let n=num(a,true);if(n)q.parts[a.dataset.id]=n}if(!entries(q.parts).length)throw Error('セットに入れる商品数を指定してください。')}if(!id)d.items.push(q);d.demo=false;commit(d)}catch(err){$('error').textContent=err.message}}}
+$('editor').onsubmit=e=>{e.preventDefault();if(busy)return;let d=structuredCopy(db),q=d.items.find(x=>x.id===id)||{id:d.next++,art:set?2:0};try{q.name=$('name').value.trim();if(!q.name)throw Error('商品名を入力してください。');q.price=num($('price'));q.img=photo;q.art=preset;q.stock=set?0:num($('stock'));q.parts=null;if(set){q.parts={};for(let a of modal.querySelectorAll('[data-id]')){let n=num(a,true);if(n)q.parts[a.dataset.id]=n}if(!entries(q.parts).length)throw Error('セットに入れる商品数を指定してください。')}if(id){
+ for(const sale of d.sales){
+  if(sale.void)continue;
+  const ids=receiptIds(sale);
+  sale.rows.forEach((r,j)=>{if(r.length===3&&ids[j]===id){r[3]=id;r[4]=true}});
+ }
+}
+if(!id)d.items.push(q);d.demo=false;commit(d)}catch(err){$('error').textContent=err.message}}}
 function num(a,blank=false){let s=a.value.normalize('NFKC').trim().replace(/,/g,'');if(blank&&!s)return 0;if(!/^\d{1,7}$/.test(s))throw Error('金額・数量は7桁以内の整数で入力してください。');return +s}
 function removeItem(id){if(db.items.some(p=>p.parts?.[id]))return alert('セットの内訳から外してから削除してください。');if(confirm('この商品を削除しますか？ この商品を含む会計は取り消せなくなります。'))commit({...db,demo:false,items:db.items.filter(x=>x.id!==id)})}
 async function upload(a){if(!a.files[0])return;let url=URL.createObjectURL(a.files[0]);busy=true;$('submit').disabled=a.disabled=true;try{let im=new Image;im.src=url;await im.decode();if(!a.isConnected)return;let c=document.createElement('canvas'),k=Math.min(1,520/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));let ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(im,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.82);$('preview').innerHTML=art({img:photo});markPreset();$('error').textContent=''}catch{if(a.isConnected)$('error').textContent='画像を読み込めません。JPEGかPNGをお試しください。'}finally{URL.revokeObjectURL(url);if(a.isConnected){busy=false;$('submit').disabled=a.disabled=false}}}
-function saleCard(s,i){return '<div class="panel"><div class="row"><small>'+new Date(s.time).toLocaleString('ja-JP')+'</small><b>'+(s.void?'取消済み　':'')+yen(s.amount)+'</b></div><div class="line">'+s.rows.map(([name,n,v])=>esc(name)+' × '+n+'　'+yen(v*n)).join('<br>')+'</div><div class="row wrap"><small>お預かり '+yen(s.cash)+'　おつり '+yen(s.cash-s.amount)+'</small>'+(s.void?'':'<button class="link" onclick="undo('+i+')">取り消す</button>')+'</div></div>'}
+function saleCard(s,i){return '<div class="panel"><div class="row"><small>'+new Date(s.time).toLocaleString('ja-JP')+'</small><b>'+(s.void?'取消済み　':'')+yen(s.amount)+'</b></div><div class="line">'+s.rows.map(([name,n,v])=>esc(name)+' × '+n+'　'+yen(v*n)).join('<br>')+'</div><div class="row wrap"><small>お預かり '+yen(s.cash)+'　おつり '+yen(s.cash-s.amount)+'</small>'+(!s.void&&s.rows.some(r=>!r[3]||r[4]===true)?'<button class="link" onclick="linkReceipt('+i+')">集計先を選択</button>':'')+(s.void?'':'<button class="link" onclick="undo('+i+')">取り消す</button>')+'</div></div>'}
 function canceledSales(){
  show('取消履歴',db.sales.filter(s=>s.void).map(saleCard).join(''))
 }
-function itemSummary(){
+// Legacy receipts kept inventory deductions but no product IDs.
+function receiptIds(s){
+ const ids=s.rows.map(r=>Number.isSafeInteger(r[3])?r[3]:null);
+ if(!ids.includes(null))return ids;
+ const remaining={...s.u}, taken=new Set();
+ function fits(p,n){return entries(parts(p)).every(([k,v])=>remaining[k]>=n*v)}
+ function bind(i,p){
+  ids[i]=p.id;taken.add(p.id);
+  for(const [k,v] of entries(parts(p)))remaining[k]=(remaining[k]||0)-s.rows[i][1]*v;
+ }
+ ids.forEach((id,i)=>{if(id&&item(id))bind(i,item(id))});
+ const pending=new Set(ids.map((_,i)=>i).filter(i=>!ids[i]));
+ while(pending.size){
+  let match;
+  for(const i of pending){
+   const [name,n]=s.rows[i];
+   const candidates=db.items.filter(p=>!taken.has(p.id)&&fits(p,n));
+   const named=candidates.filter(p=>p.name===name);
+   if(named.length===1){match=[i,named[0]];break}
+   if(pending.size>1&&!db.items.some(p=>p.parts)&&Object.values(remaining).filter(Boolean).length===pending.size){
+    const same=candidates.filter(p=>remaining[p.id]===n);
+    if(same.length===1&&[...pending].filter(j=>s.rows[j][1]===n).length===1)match=[i,same[0]];
+   }
+   if(pending.size===1){
+    const exact=candidates.filter(p=>entries(remaining).every(([k,v])=>v===(parts(p)[k]||0)*n));
+    if(exact.length===1)match=[i,exact[0]];
+   }
+  }
+  if(!match)break;
+  bind(...match);pending.delete(match[0]);
+ }
+ return ids;
+}
+function linkReceipt(i){
+ const s=db.sales[i];if(!s||s.void)return;
+ const ids=receiptIds(s);
+ const fields=s.rows.map(([name,n,v],j)=>'<label class="spaced">'+esc(name)+' × '+n+'　'+yen(v*n)+'<select style="display:block;width:100%;font-size:16px;padding:10px" id="link'+j+'" '+(s.rows[j][3]&&!s.rows[j][4]?'disabled':'')+'><option value="">旧名のまま</option>'+db.items.map(p=>'<option value="'+p.id+'" '+(p.id===ids[j]?'selected':'')+'>'+esc(p.name)+' #'+p.id+'</option>').join('')+'</select></label>').join('');
+ show('集計先を選択','<p class="hint">この会計の集計先だけを変更します。販売時の名前・金額と在庫は変わりません。</p>'+fields+'<button class="primary wide spaced" onclick="saveLinks('+i+')">保存</button>');
+}
+function saveLinks(i){
+ const d=structuredCopy(db),s=d.sales[i];if(!s||s.void)return;
+ s.rows.forEach((r,j)=>{const id=Number($('link'+j).value);if(!r[3]||r[4]===true){r[3]=item(id)?id:0;r[4]=true}});
+ if(save(d)){modal.close();render()}
+}
+function itemSummary(activeSales){
  const totals=new Map(), names=new Map();
  let count=0;
  for(const p of db.items){
   totals.set(p.id,{name:p.name,n:0,sum:0});
   names.set(p.name,names.has(p.name)?null:p.id);
  }
- for(const sale of db.sales){
-  if(sale.void)continue;
-  for(const [name,n,price,id] of sale.rows){
+ for(const sale of activeSales){
+  const ids=receiptIds(sale);
+  for(const [i,[name,n,price]] of sale.rows.entries()){
    // Older receipts stored only the product name, quantity and unit price.
-   const key=Number.isSafeInteger(id)?id:(names.get(name)??name);
+   const key=ids[i]||name;
    if(!totals.has(key))totals.set(key,{name,n:0,sum:0});
    const row=totals.get(key);
    row.n+=n;
@@ -105,14 +156,15 @@ function itemSummary(){
  }
  if(!totals.size)return '';
  const rows=Array.from(totals,([key,r])=>'<tr><td>'+esc(r.name)+(typeof key==='string'?' <small>旧履歴</small>':names.get(r.name)===null?' <small>#'+key+'</small>':'')+'</td><td>'+r.n+'点</td><td>'+yen(r.sum)+'</td></tr>').join('');
- return '<details class="panel" open><summary style="cursor:pointer"><b>商品別の売上　<span class="accent">計 '+count+'点</span></b></summary><table class="byItem"><thead><tr><th>商品名</th><th>販売数</th><th>売上金額</th></tr></thead><tbody>'+rows+'</tbody></table><small class="hint">セットは1セットを1点として集計します。</small></details>'
+ return '<details class="panel" open><summary style="cursor:pointer"><b>商品別の売上　<span class="accent">計 '+count+'点</span></b></summary><table class="byItem"><thead><tr><th>商品名</th><th>販売数</th><th>売上金額</th></tr></thead><tbody>'+rows+'</tbody></table><small class="hint">取消済みは集計対象外です。セットは1点として集計します。</small></details>'
 }
 function historyView(){
- const active=[], canceled=db.sales.filter(s=>s.void).length;
+ const active=[], activeSales=[];
  let amount=0;
- db.sales.forEach((s,i)=>{if(!s.void){amount+=s.amount;active.push(saleCard(s,i))}});
+ db.sales.forEach((s,i)=>{if(!s.void){amount+=s.amount;activeSales.push(s);active.push(saleCard(s,i))}});
+ const canceled=db.sales.length-activeSales.length;
  const link=canceled?'<button class="link" onclick="canceledSales()">取消履歴（'+canceled+'）</button>':'';
- return '<section class="manage"><div class="row"><h2>売上</h2>'+link+'</div><div class="panel row"><b>累計　'+active.length+' 件</b><b class="big accent">'+yen(amount)+'</b></div>' +itemSummary()+'<h2>会計履歴</h2>'+(active.join('')||'<p class="empty">売上はありません</p>')+'</section>'
+ return '<section class="manage"><div class="row"><h2>売上</h2>'+link+'</div><div class="panel row"><b>累計　'+active.length+' 件</b><b class="big accent">'+yen(amount)+'</b></div>' +itemSummary(activeSales)+'<h2>会計履歴</h2>'+(active.join('')||'<p class="empty">売上はありません</p>')+'</section>'
 }
 function undo(i){let d=structuredCopy(db),s=d.sales[i];if(s.void)return;for(let [id,n] of entries(s.u)){let p=d.items.find(x=>x.id==id);if(!p)return alert('削除された商品が含まれるため取り消せません。');p.stock+=n}if(confirm('この会計を取り消し、販売数を在庫に戻しますか？')){s.void=true;if(save(d))render()}}
 function backup(){let a=document.createElement('a');a.download='usareji-'+Date.now()+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify({usa:1,db})],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
